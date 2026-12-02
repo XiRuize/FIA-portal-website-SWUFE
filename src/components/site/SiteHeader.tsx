@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Activity, ArrowUpRight, LogIn, LogOut, Menu, Settings, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import emblem from '@/assets/brand/fia-emblem-160.webp';
 import { useContent } from '@/lib/store';
 import { useAuth, roleLabel } from '@/lib/auth';
 import { getSetting } from '@/lib/siteConfig';
@@ -46,17 +47,22 @@ export const NAV_ITEMS: Array<{
  */
 export const ADMIN_ENTRY = { to: '/admin', label: '栏目与网站管理' } as const;
 
-/** 协会徽标：浅红→金渐变 + 呼吸柔光 + 简称首字 */
+/** 协会会徽：圆形徽标 + 外圈呼吸柔光（替换早期只写「西」字的色块） */
 function Badge({ short }: { short: string }) {
   return (
     <span className='relative flex h-10 w-10 shrink-0 items-center justify-center'>
       <span
         aria-hidden
-        className='absolute inset-0 animate-breathe rounded-xl bg-gradient-to-br from-flare-300 to-gold-300 blur-[8px]'
+        className='absolute inset-0 animate-breathe rounded-full bg-gradient-to-br from-flare-300 to-gold-300 blur-[8px]'
       />
-      <span className='relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-flare-500 to-flare-600 text-base font-bold text-white shadow-card'>
-        {short.slice(0, 1)}
-      </span>
+      <img
+        src={emblem}
+        alt={`${short}会徽`}
+        width={40}
+        height={40}
+        decoding='async'
+        className='relative h-10 w-10 rounded-full bg-white object-contain shadow-card ring-1 ring-ink-900/5'
+      />
     </span>
   );
 }
