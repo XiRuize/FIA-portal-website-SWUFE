@@ -1,0 +1,352 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222.2 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96%;
+    --accent-foreground: 222.2 84% 4.9%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+
+    /* 站点表面色：白底 + 极浅的暖红分区底色 */
+    --surface-0: #ffffff;
+    --surface-1: #fffbfa;
+    --surface-2: #fff5f4;
+    --crimson: 155, 40, 39;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 94.1%;
+  }
+
+  * {
+    @apply border-gray-200;
+  }
+
+  body {
+    @apply bg-white text-ink-900;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* 自定义滚动条 */
+  ::-webkit-scrollbar {
+    @apply h-2 w-2;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-flare-200;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-flare-300;
+  }
+
+  /* 文本选中：西财朱 */
+  ::selection {
+    background: rgba(var(--crimson), 0.16);
+    @apply text-ink-900;
+  }
+
+  /* 焦点环 */
+  :focus-visible {
+    @apply outline-none ring-2 ring-flare-600/70 ring-offset-2 ring-offset-white;
+  }
+}
+
+@layer components {
+  /* 页面容器 */
+  .container {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Typography helpers */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 白底站点构件                                                        */
+  /* ------------------------------------------------------------------ */
+
+  /* 卡片：白面 + 极轻阴影 + 发丝描边 */
+  .card-soft {
+    @apply rounded-2xl border border-ink-900/[0.07] bg-white shadow-card;
+  }
+
+  /* 行情/统计数字：等宽 + 表格数字对齐，避免跳动 */
+  .num {
+    font-family: theme('fontFamily.num');
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* 行内代码片段 */
+  .code-chip {
+    @apply rounded border border-ink-900/10 bg-ink-50 px-1.5 py-0.5 text-[11px] text-flare-700;
+    font-family: theme('fontFamily.num');
+  }
+
+  /* 表单控件 */
+  .field-dark {
+    @apply h-9 w-full rounded-md border border-ink-900/10 bg-white px-3 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-400;
+  }
+
+  .field-dark:focus {
+    @apply border-flare-600 bg-white;
+    box-shadow: 0 0 0 3px rgba(var(--crimson), 0.10);
+  }
+
+  /* 按钮：实心西财朱 / 西财朱描边（主视觉、加入我们、404 共用同一对） */
+  .btn-crimson {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-md bg-flare-700 px-6 text-[15px] font-semibold text-flare-50 transition-colors hover:bg-flare-800;
+  }
+
+  .btn-crimson-outline {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-md border border-flare-700/35 bg-white px-6 text-[15px] font-medium text-flare-700 transition-colors hover:border-flare-700 hover:bg-flare-50;
+  }
+}
+
+/* Extra utilities */
+@layer utilities {
+  /* Grid helpers */
+  .grid-auto-fit {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+
+  .grid-auto-fill {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+
+  /* Responsive visibility */
+  .mobile-only {
+    @apply block sm:hidden;
+  }
+
+  .desktop-only {
+    @apply hidden sm:block;
+  }
+
+  /* 打印 */
+  @media print {
+    .print-hidden {
+      @apply hidden;
+    }
+
+    .print-visible {
+      @apply block;
+    }
+  }
+
+  /* 数字柔光（白底上克制使用，避免糊字） */
+  .glow-text-bull {
+    text-shadow: 0 0 18px rgba(226, 59, 46, 0.32);
+  }
+
+  .glow-text-bear {
+    text-shadow: 0 0 18px rgba(16, 163, 110, 0.32);
+  }
+
+  /* 顶部/底部渐隐遮罩，用于跑马灯与长列表边缘 */
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+  }
+
+  /* 悬停暂停跑马灯 */
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  /*
+   * 「合作单位与会员去向」logo 墙的「呼吸」动效。
+   *
+   * 为什么需要它：只让整排 logo 匀速滚动，观感是一条传送带，
+   * 与需求里「缓慢流动 + 一些淡出、一些淡入」不是一回事。给每个 logo 叠一个
+   * 透明度动画，并用 inline 的 animation-delay 错开相位，
+   * 就能让它们在滚动中各自明暗起伏，形成错落感。
+   *
+   * 选择器同时挂 `.marquee-track:hover &`，是为了悬停暂停滚动时
+   * 呼吸动效也一起停下 —— 否则鼠标停下的瞬间 logo 还在闪，很出戏。
+   */
+  .logo-chip {
+    animation: logo-breathe 7s ease-in-out infinite;
+  }
+
+  .marquee-track:hover .logo-chip {
+    animation-play-state: paused;
+  }
+
+  /* 隐藏滚动揭示元素的可访问性兜底：尊重系统的「减少动态效果」设置 */
+  @media (prefers-reduced-motion: reduce) {
+    .logo-chip,
+    .marquee-track {
+      animation: none !important;
+    }
+
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* 滚动揭示：初始化隐藏，进入视口后由 Reveal 组件加 data-visible */
+  .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .reveal[data-visible='true'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* 3D 透视容器（卡片轻微倾斜） */
+  .perspective {
+    perspective: 1200px;
+  }
+}
+
+/*
+ * 「合作单位与会员去向」logo 的明暗呼吸。
+ *
+ * 最低点刻意不设到 0（留 0.45）：完全透明会让 logo 在滚动中"凭空消失"，
+ * 观感像加载失败而不是淡出。0.45 → 1 的区间既看得出起伏，又始终可辨识。
+ */
+@keyframes logo-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/*
+ * 跑马灯位移。
+ *
+ * ⚠️ 这两个关键帧**必须定义在这里（原始 CSS）**，不能只写在 tailwind.config.js 的
+ * `theme.extend.keyframes` 里。
+ *
+ * 原因：Tailwind 只为「被 `animate-*` 工具类引用到」的 keyframes 生成 @keyframes 规则。
+ * 而 `Marquee` 组件是**内联**写 `animation: marquee 102s linear infinite`
+ * （因为时长要按内容长度动态算），全程没有用到 `animate-marquee` 类 ——
+ * 于是 Tailwind 判定它"没人用"，产物里**根本没有 @keyframes marquee**，
+ * 全站跑马灯（行情条、看板、logo 墙）因此一直是静止的，且不报任何错。
+ *
+ * ⚠️ 位移必须是 -100%，不能是 -50%。无缝的充要条件是「位移量 == 内容的一个完整周期」；
+ * `Marquee` 把内容放在**两个并列 track** 里而非在同一 track 内复制，用 -50% 时
+ * 每轮循环只走了半个周期，回起点会硬跳半屏（实测 924px 的轨道跳 462px）。
+ */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* 反向跑马灯：位移取反，同样是一个完整周期，故同样无缝 */
+@keyframes marquee2 {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* High contrast */
+@media (prefers-contrast: high) {
+  .high-contrast {
+    @apply border-2 border-black;
+  }
+}
+
+/* 降低动效偏好：停掉装饰动画，但保留内容可见性 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+}

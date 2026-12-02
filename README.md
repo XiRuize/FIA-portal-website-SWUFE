@@ -115,7 +115,32 @@ curl -s http://127.0.0.1:5173/api/health           # 经前端代理访问后端
 
 ---
 
-## 六、目录结构
+## 六、两套前端并存（临时）
+
+仓库里现在有**两套外观不同、业务相同**的前端，暂时并存：
+
+| | 第一套（原版） | 第二套（西财朱红改版） |
+| --- | --- | --- |
+| 源码 | `src/`（根目录） | `frontend-v2/src/` |
+| 风格 | 深色光效、极光背景、蜡烛图终端 | 朱红／米白纸感、校徽水印、思源宋体 |
+| 构建 | `pnpm build` | `pnpm build:v2` |
+| 产物 | `dist/` | `dist-v2/` |
+| 入口 | `https://fia2002.cn/#/` | `https://fia2002.cn/v2/#/` |
+
+- 两套**共用同一个后端与数据库**（`server/`），接口都是同源 `/api`，
+  登录态、资料库闸门、后台数据完全一致。
+- 第二套是独立的 pnpm workspace 成员（包名 `swufe-fia-website-v2`），
+  `vite base` 为 `/v2/`，产物输出到根目录 `dist-v2/`；
+  详见 [`frontend-v2/README.md`](frontend-v2/README.md)。
+- 构建结果随仓库提交，方便直接部署，也方便对比两套外观；
+  `deploy/nginx/fia.conf` 已同时配置 `/` 与 `/v2/` 两个入口。
+- 后续计划在页头加「切换按钮」在两套风格间切换。当前两套已各有独立入口，
+  切换只需一个链接；将来若只保留一套，删掉 `frontend-v2/` 与 `dist-v2/`
+  以及根 `package.json` 里的 `build:v2` / `dev:v2` 脚本即可。
+
+---
+
+## 七、目录结构
 
 | 关注点 | 位置 |
 | --- | --- |
@@ -127,6 +152,9 @@ curl -s http://127.0.0.1:5173/api/health           # 经前端代理访问后端
 | 内容仓库 | `src/lib/store.tsx` + `contentApi.ts` + `localDb.ts` |
 | 种子内容 | `src/data/seed.ts` |
 | 路由注册表 | `src/router/index.tsx` |
+| 第二套前端源码 | `frontend-v2/src/*`（独立 workspace 成员，见其 README） |
+| 第一套构建产物 | `dist/`（`pnpm build` 输出，随仓库提交） |
+| 第二套构建产物 | `dist-v2/`（`pnpm build:v2` 输出，随仓库提交） |
 | 后端入口 | `server/src/index.js` → `server/src/app.js` |
 | 后端路由 / 服务层 | `server/src/routes/*.js` / `server/src/lib/*.js` |
 | 后端测试 | `server/test/*.test.js` |
@@ -134,7 +162,7 @@ curl -s http://127.0.0.1:5173/api/health           # 经前端代理访问后端
 
 ---
 
-## 七、开发约定
+## 八、开发约定
 
 - **全站浅色主题**：不使用深色面（`bg-night-*` / `text-white`）。
 - **涨跌配色按 A 股惯例**：涨 = 红，跌 = 绿（与欧美相反）。
@@ -150,7 +178,7 @@ curl -s http://127.0.0.1:5173/api/health           # 经前端代理访问后端
 
 ---
 
-## 八、部署
+## 九、部署
 
 生产环境是 **一台境内云服务器 + Nginx + systemd**，
 **不能使用静态托管**（Vercel / Netlify / GitHub Pages 均不可行）——
@@ -168,7 +196,7 @@ COOKIE_SECURE=true    # 须与 HTTPS 同步，否则表现为「登录成功但�
 
 ---
 
-## 九、说明
+## 十、说明
 
 - 本站为协会**内部学习与信息展示**用途，不作商业运营。
 - 仓库**不包含**第三方素材（券商研报、电子书、课程讲义等），

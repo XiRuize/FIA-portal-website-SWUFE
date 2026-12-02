@@ -100,7 +100,15 @@ if [ "$RUN_BUILD" -eq 1 ]; then
   #    可临时加大 swap 或升配到 2 GB 以上。
   pnpm build
   [ -f dist/index.html ] || die "构建未产出 dist/index.html"
-  ok "构建完成：$(du -sh dist | cut -f1)"
+  ok "第一套前端构建完成：$(du -sh dist | cut -f1)"
+
+  # 第二套前端（frontend-v2，西财朱红改版）暂时并存：有目录就构建，
+  # 产物在 dist-v2/，由 Nginx 的 /v2/ 提供。删掉该目录即回到单套前端。
+  if [ -d frontend-v2 ]; then
+    pnpm build:v2
+    [ -f dist-v2/index.html ] || die "第二套前端构建未产出 dist-v2/index.html"
+    ok "第二套前端构建完成：$(du -sh dist-v2 | cut -f1)"
+  fi
 else
   step "3/7 构建前端（已跳过）"
 fi
@@ -173,6 +181,7 @@ check "后端健康检查" "$HEALTH_URL"
 # 经 Nginx 的探活（若已配好）
 if curl -s -o /dev/null --max-time 5 -k https://127.0.0.1/ 2>/dev/null; then
   check "Nginx 首页" "https://127.0.0.1/"
+  check "Nginx 第二套前端 /v2/" "https://127.0.0.1/v2/"
   check "Nginx → 后端代理" "https://127.0.0.1/api/health"
 fi
 

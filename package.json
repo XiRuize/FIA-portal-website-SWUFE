@@ -15,8 +15,12 @@
     "type-check": "tsc --noEmit",
     "type-check:watch": "tsc --noEmit --watch",
     "check": "pnpm run type-check && pnpm run lint",
-    "clean": "rm -rf dist",
+    "clean": "node scripts/clean-dist.mjs dist",
     "prebuild": "pnpm run clean",
+    "build:v2": "pnpm --dir frontend-v2 run build",
+    "build:all": "pnpm run build && pnpm run build:v2",
+    "clean:v2": "node scripts/clean-dist.mjs dist-v2",
+    "dev:v2": "pnpm --dir frontend-v2 run dev",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

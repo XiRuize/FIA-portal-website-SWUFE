@@ -1,2 +1,8 @@
 allowBuilds:
   esbuild: true
+
+# monorepo：根目录是第一套前端（深色光效版），frontend-v2 是第二套（西财朱红改版）。
+# 两套共用同一份锁文件与 node_modules 存储，但各自独立构建（dist/ 与 dist-v2/）。
+packages:
+  - '.'
+  - 'frontend-v2'

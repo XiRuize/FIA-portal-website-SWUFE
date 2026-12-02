@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.validation/
+__pycache__/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+server/data/materials/

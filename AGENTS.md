@@ -11,11 +11,18 @@
 
 ```bash
 pnpm dev         # 前端 dev server（http://127.0.0.1:5173）
-pnpm build       # 构建生产产物
+pnpm build       # 构建生产产物（dist/）
+pnpm build:v2    # 构建第二套前端（frontend-v2 → dist-v2/）
+pnpm build:all   # 两套一起构建
+pnpm dev:v2      # 第二套 dev server（http://127.0.0.1:5174/v2/）
 pnpm type-check  # tsc --noEmit
 pnpm lint        # eslint src --ext ts,tsx
 pnpm check       # 必过门禁：type-check + lint
 ```
+
+⚠️ 仓库里现在有两套前端并存：根目录 `src/` 是原版，`frontend-v2/` 是西财朱红改版。
+改哪一套就构建哪一套；两套共用 `server/` 与数据库，**不要复制第二套后端**。
+详见 `frontend-v2/README.md`。
 
 后端是**零运行时第三方依赖**的独立服务，在 `server/` 目录下单独跑：
 
@@ -49,6 +56,7 @@ cd server && npm run verify       # 一键自检
 | 内容仓库（前台内容） | `src/lib/store.tsx` + `contentApi.ts` + `localDb.ts` |
 | 种子内容 | `src/data/seed.ts`（改正文后**必须**递增顶部 `SEED_REV`） |
 | 路由注册表 | `src/router/index.tsx` |
+| 第二套前端 | `frontend-v2/src/*`（独立 workspace 成员；产物 `dist-v2/`） |
 | 后端入口 | `server/src/index.js` → `server/src/app.js` 的 `createApp()` |
 | 后端路由 | `server/src/routes/*.js` |
 | 后端服务层 | `server/src/lib/*.js` |
