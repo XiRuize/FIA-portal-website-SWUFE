@@ -67,23 +67,23 @@ export const ADMIN_ENTRY = { to: '/admin', label: '栏目与网站管理' } as c
  */
 function AdminEntryNav({ variant }: { variant: 'desktop' | 'mobile' }) {
  const { account } = useAuth();
- return <div className={variant === 'mobile' ? 'flex flex-col gap-1 py-2' : 'flex items-center gap-1 px-2'}>
+ return <div className={variant === 'mobile' ? 'flex flex-col gap-1 py-2' : 'flex shrink-0 items-center gap-1 px-2'}>
   <NavLink
    to='/admin'
    className={({ isActive }) =>
     cn(
-     'inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-sm transition-colors',
+     'inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-md px-2 text-sm transition-colors',
      isActive ? 'text-flare-700' : 'text-ink-700 hover:text-flare-700'
     )
    }
   >
-   <Settings aria-hidden='true' className='h-4 w-4' />栏目与网站管理
+   <Settings aria-hidden='true' className='h-4 w-4 shrink-0' />栏目与网站管理
   </NavLink>
   <NavLink
    to='/account'
    className={({ isActive }) =>
     cn(
-     'inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm transition-colors',
+     'inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-2 text-sm transition-colors',
      isActive ? 'text-flare-700' : 'text-ink-700 hover:text-flare-700'
     )
    }
@@ -173,20 +173,20 @@ export function SiteHeader() {
           scrolled && 'shadow-[0_8px_24px_-20px_rgba(58,14,14,0.35)]'
         )}
       >
-        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px]'>
-          <Link to='/' className='group flex min-w-0 items-center gap-3'>
+        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-[72px]'>
+          <Link to='/' className='group flex shrink-0 items-center gap-3'>
             <EmblemSeal size='sm' alt='' className='h-11 w-11 shrink-0' />
             <span className='min-w-0'>
-              <span className='block truncate font-serif text-lg font-bold leading-tight text-ink-900 transition-colors group-hover:text-flare-700'>
+              <span className='block whitespace-nowrap font-serif text-lg font-bold leading-tight text-ink-900 transition-colors group-hover:text-flare-700'>
                 {shortName}
               </span>
-              <span className='hidden truncate text-xs text-ink-500 sm:block'>
+              <span className='hidden whitespace-nowrap text-xs text-ink-500 sm:block'>
                 {siteName}
               </span>
             </span>
           </Link>
 
-          <nav className='hidden items-center gap-0.5 lg:flex'>
+          <nav className='hidden shrink-0 items-center gap-0.5 lg:flex'>
             {visibleNav.map((item) => (
               <NavLink
                 key={item.to}
@@ -194,7 +194,7 @@ export function SiteHeader() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'group relative inline-flex min-h-11 items-center rounded-md px-2.5 text-[15px] font-medium transition-colors xl:px-3',
+                    'group relative inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-2.5 text-[15px] font-medium transition-colors xl:px-3',
                     isActive
                       ? 'text-flare-700'
                       : 'text-ink-700 hover:text-flare-700'
@@ -222,16 +222,8 @@ export function SiteHeader() {
             <AdminEntryNav variant='desktop' />
           </nav>
 
-          <div className='flex items-center gap-2'>
+          <div className='flex shrink-0 items-center gap-2'>
             <SiteSearch />
-
-            <Link
-              to='/news?tab=finance'
-              className='hidden h-9 items-center gap-1.5 rounded-md border border-flare-700/30 px-3.5 text-[13px] font-medium text-flare-700 transition-colors hover:bg-flare-700 hover:text-flare-50 xl:inline-flex'
-            >
-              <Activity aria-hidden='true' className='h-3.5 w-3.5' />
-              打开行情终端
-            </Link>
 
             <button
               type='button'

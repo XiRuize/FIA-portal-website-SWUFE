@@ -100,7 +100,7 @@ function AdminEntryNav({ variant }: { variant: 'desktop' | 'mobile' }) {
             : 'border-ink-900/[0.07] bg-white text-ink-700'
         )
       : cn(
-          'group relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+          'group relative shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors',
           isActive ? 'text-flare-600' : 'text-ink-600 hover:bg-flare-50 hover:text-ink-900'
         );
 
@@ -297,19 +297,19 @@ export function SiteHeader() {
           scrolled ? 'py-2.5' : 'py-4'
         )}
       >
-        <Link to='/' className='group flex min-w-0 items-center gap-3'>
+        <Link to='/' className='group flex shrink-0 items-center gap-3'>
           <Badge short={shortName} />
           <span className='min-w-0'>
-            <span className='block truncate text-base font-bold leading-tight text-ink-900 transition-colors group-hover:text-flare-600 sm:text-lg'>
+            <span className='block whitespace-nowrap text-base font-bold leading-tight text-ink-900 transition-colors group-hover:text-flare-600 sm:text-lg'>
               {shortName}
             </span>
-            <span className='num hidden truncate text-[10px] uppercase tracking-[0.14em] text-ink-400 sm:block'>
+            <span className='num hidden whitespace-nowrap text-[10px] uppercase tracking-[0.14em] text-ink-400 sm:block'>
               {siteName}
             </span>
           </span>
         </Link>
 
-        <nav className='hidden items-center gap-1 lg:flex'>
+        <nav className='hidden shrink-0 items-center gap-1 lg:flex'>
           {visibleNav.map((item) => (
             <NavLink
               key={item.to}
@@ -317,7 +317,7 @@ export function SiteHeader() {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'group relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors',
+                  'group relative inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   isActive
                     ? 'text-flare-600'
                     : 'text-ink-600 hover:bg-flare-50 hover:text-ink-900'
@@ -357,17 +357,8 @@ export function SiteHeader() {
           <AdminEntryNav variant='desktop' />
         </nav>
 
-        <div className='flex items-center gap-2'>
+        <div className='flex shrink-0 items-center gap-2'>
           <SiteSearch />
-
-          <Link
-            to='/news?tab=finance'
-            className='hidden items-center gap-1.5 rounded-lg border border-flare-200 bg-flare-50 px-3.5 py-2 text-xs font-medium text-flare-700 transition-all duration-300 hover:border-flare-300 hover:bg-flare-100 hover:shadow-glow-flare xl:inline-flex'
-          >
-            <Activity className='h-3.5 w-3.5' />
-            打开行情终端
-            <ArrowUpRight className='h-3.5 w-3.5' />
-          </Link>
 
           <button
             type='button'
