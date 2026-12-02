@@ -65,7 +65,14 @@ export function Productions() {
   const sort: ResourceSort = params.get('sort') === 'likes' ? 'likes' : 'time';
   /** 当前部门；空串与「全部」等价 —— 都不按部门过滤 */
   const department = params.get('dept') ?? '';
-  const [keyword, setKeyword] = useState('');
+  /** 关键词由 URL 承载：页头全局搜索会带 `?q=` 过来，本页输入时再写回 */
+  const keyword = params.get('q') ?? '';
+  const setKeyword = (next: string) => {
+    const p = new URLSearchParams(params);
+    if (next) p.set('q', next);
+    else p.delete('q');
+    setParams(p, { replace: true });
+  };
 
   const [items, setItems] = useState<ResourceItem[]>([]);
   const [departments, setDepartments] = useState<ResourceDepartment[]>([]);

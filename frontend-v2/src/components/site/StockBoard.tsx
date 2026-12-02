@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useContent } from '@/lib/store';
 import { getSetting, parseWatchlist } from '@/lib/siteConfig';
+import { useSearchParams } from 'react-router-dom';
 import {
   DEFAULT_STOCK_BASE,
   MA_COLORS,
@@ -132,6 +133,34 @@ export function StockBoard() {
   useEffect(() => {
     if (!code && watchlist.length) setCode(watchlist[0].code);
   }, [watchlist, code]);
+
+  /**
+   * 选中标的与 URL 双向同步。
+   *
+   * 页头全局搜索搜到某只股票后跳到 `/news?tab=finance&code=600519`，
+   * 这里读 `?code=` 设为当前标的，直接展示那只股票的 K 线；
+   * 页面内切换标的时再写回 URL，刷新 / 分享都能复现同一张图。
+   */
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlCode = searchParams.get('code') ?? '';
+
+  useEffect(() => {
+    if (/^\d{6}$/.test(urlCode) && urlCode !== code) setCode(urlCode);
+    // 只跟随 URL 变化；`code` 变化由下方回写
+  }, [urlCode]);
+
+  useEffect(() => {
+    if (!code) return;
+    setSearchParams(
+      (prev) => {
+        if (prev.get('code') === code) return prev;
+        const next = new URLSearchParams(prev);
+        next.set('code', code);
+        return next;
+      },
+      { replace: true }
+    );
+  }, [code, setSearchParams]);
 
   const load = useCallback(
     async (target: string) => {

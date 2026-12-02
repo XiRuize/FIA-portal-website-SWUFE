@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 import { useContent } from '@/lib/store';
 import { useAuth, roleLabel } from '@/lib/auth';
 import { getSetting } from '@/lib/siteConfig';
+import { SiteSearch } from './SiteSearch';
+import { FrontendSwitch } from './FrontendSwitch';
 
 /**
  * 导航项。
@@ -277,6 +279,8 @@ export function SiteHeader() {
                 <span className='num text-ink-400'>已登录</span>
               </>
             ) : null}
+            <span className='h-3 w-px bg-ink-900/10' />
+            <FrontendSwitch variant='topbar' />
           </div>
         </div>
       </div>
@@ -348,9 +352,11 @@ export function SiteHeader() {
         </nav>
 
         <div className='flex items-center gap-2'>
+          <SiteSearch />
+
           <Link
             to='/news?tab=finance'
-            className='hidden items-center gap-1.5 rounded-lg border border-flare-200 bg-flare-50 px-3.5 py-2 text-xs font-medium text-flare-700 transition-all duration-300 hover:border-flare-300 hover:bg-flare-100 hover:shadow-glow-flare lg:inline-flex'
+            className='hidden items-center gap-1.5 rounded-lg border border-flare-200 bg-flare-50 px-3.5 py-2 text-xs font-medium text-flare-700 transition-all duration-300 hover:border-flare-300 hover:bg-flare-100 hover:shadow-glow-flare xl:inline-flex'
           >
             <Activity className='h-3.5 w-3.5' />
             打开行情终端
@@ -403,6 +409,9 @@ export function SiteHeader() {
           {/* 抽屉里同样以分隔线划出工具入口，与桌面端保持一致的心智模型 */}
           <div className='pt-2'>
             <div className='mb-2 h-px bg-ink-900/[0.07]' />
+            <div className='space-y-1'>
+              <FrontendSwitch variant='drawer' />
+            </div>
             <AdminEntryNav variant='mobile' />
           </div>
         </nav>

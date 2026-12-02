@@ -134,9 +134,19 @@ curl -s http://127.0.0.1:5173/api/health           # 经前端代理访问后端
   详见 [`frontend-v2/README.md`](frontend-v2/README.md)。
 - 构建结果随仓库提交，方便直接部署，也方便对比两套外观；
   `deploy/nginx/fia.conf` 已同时配置 `/` 与 `/v2/` 两个入口。
-- 后续计划在页头加「切换按钮」在两套风格间切换。当前两套已各有独立入口，
-  切换只需一个链接；将来若只保留一套，删掉 `frontend-v2/` 与 `dist-v2/`
-  以及根 `package.json` 里的 `build:v2` / `dev:v2` 脚本即可。
+- **页头已有「切换风格」入口**：桌面端在顶部细条（`切换到朱红版` / `切换到光效版`），
+  移动端在抽屉里。切换是整页跳转，并保留当前页面的 hash 路由，
+  所以从「历史沿革」切过去仍停在「历史沿革」；两套共用同一后端，登录态不丢。
+  本地开发时自动在 5173 / 5174 之间切换（见 `src/lib/frontendSwitch.ts`）。
+- **页头已有全局搜索**（`⌘K` / `Ctrl+K`）：一个输入框同时查
+  **股票 K 线**（选中即跳行情终端并加载该标的）、**资料与文件**、
+  **站内内容**（文章/活动/产出）。实现见 `src/lib/siteSearch.ts`
+  与 `src/components/site/SiteSearch.tsx`，第二套为同名文件。
+- 将来若只保留一套，删掉 `frontend-v2/` 与 `dist-v2/`、根 `package.json` 里的
+  `build:v2` / `dev:v2` 脚本即可。
+
+> 交接包本身还有哪些没做完（名单 Excel、生产变量、素材、PKI、验收等），
+> 见 [`docs/handover-todo.md`](docs/handover-todo.md)。
 
 ---
 

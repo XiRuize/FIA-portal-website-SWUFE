@@ -57,7 +57,20 @@ export function Resources() {
    * 用 URL 承载，便于分享与后退。
    */
   const category = params.get('cat') ?? '';
-  const [keyword, setKeyword] = useState('');
+  /**
+   * 关键词。
+   *
+   * 由 URL 的 `?q=` 承载而不是组件内 state：页头全局搜索会把
+   * `/resources?q=xxx` 直接带过来，这里读一次就能看到过滤后的列表；
+   * 用户在本页输入时再写回 URL，刷新/分享/后退都不丢。
+   */
+  const keyword = params.get('q') ?? '';
+  const setKeyword = (next: string) => {
+    const p = new URLSearchParams(params);
+    if (next) p.set('q', next);
+    else p.delete('q');
+    setParams(p, { replace: true });
+  };
 
   const [items, setItems] = useState<ResourceItem[]>([]);
   const [categories, setCategories] = useState<ResourceCategory[]>([]);

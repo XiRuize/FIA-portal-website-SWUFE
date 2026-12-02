@@ -6,6 +6,8 @@ import { useContent } from '@/lib/store';
 import { useAuth } from '@/lib/auth';
 import { getSetting } from '@/lib/siteConfig';
 import { EmblemSeal } from './Emblem';
+import { SiteSearch } from './SiteSearch';
+import { FrontendSwitch } from './FrontendSwitch';
 
 /**
  * 导航项。
@@ -159,6 +161,8 @@ export function SiteHeader() {
                 <span>VPN 已识别</span>
               </>
             ) : null}
+            <span aria-hidden='true' className='h-3 w-px bg-flare-50/30' />
+            <FrontendSwitch variant='topbar' className='text-flare-50/85 hover:text-flare-50 hover:underline hover:underline-offset-4' />
           </div>
         </div>
       </div>
@@ -219,9 +223,11 @@ export function SiteHeader() {
           </nav>
 
           <div className='flex items-center gap-2'>
+            <SiteSearch />
+
             <Link
               to='/news?tab=finance'
-              className='hidden h-9 items-center gap-1.5 rounded-md border border-flare-700/30 px-3.5 text-[13px] font-medium text-flare-700 transition-colors hover:bg-flare-700 hover:text-flare-50 lg:inline-flex'
+              className='hidden h-9 items-center gap-1.5 rounded-md border border-flare-700/30 px-3.5 text-[13px] font-medium text-flare-700 transition-colors hover:bg-flare-700 hover:text-flare-50 xl:inline-flex'
             >
               <Activity aria-hidden='true' className='h-3.5 w-3.5' />
               打开行情终端
@@ -269,6 +275,7 @@ export function SiteHeader() {
             ))}
 
             <div className='py-2'>
+              <FrontendSwitch variant='drawer' className='mb-1' />
               <AdminEntryNav variant='mobile' />
             </div>
           </nav>
