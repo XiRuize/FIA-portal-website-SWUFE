@@ -185,7 +185,7 @@ export const PRODUCTIONS_REQUIRED_CAPS: Capability[] = [CAP_VIEW_RESTRICTED];
  * 申请权限的对外联系邮箱。
  * 单一出处：登录页与路由守卫共用，避免两处文案漂移。
  */
-export const ACCESS_REQUEST_EMAIL = '1458164460@qq.com';
+export const ACCESS_REQUEST_EMAIL = 'researchfia@163.com';
 
 /** 「社团成员产出」的准入提示，登录页与守卫页共用同一份文案 */
 export const PRODUCTIONS_ACCESS_NOTICE =

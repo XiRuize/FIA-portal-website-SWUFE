@@ -253,8 +253,8 @@ export function SiteHeader() {
       className={cn(
         'sticky top-0 z-50 transition-all duration-500 ease-smooth',
         scrolled
-          ? 'glass shadow-[0_1px_0_rgba(20,20,20,0.04),0_8px_24px_-20px_rgba(20,20,20,0.25)]'
-          : 'border-b border-transparent bg-white/80 backdrop-blur-sm'
+          ? 'border-b border-ink-900/[0.06] bg-white/95 shadow-[0_1px_0_rgba(20,20,20,0.04),0_8px_24px_-20px_rgba(20,20,20,0.25)]'
+          : 'border-b border-transparent bg-white/95'
       )}
     >
       {/*
@@ -375,7 +375,7 @@ export function SiteHeader() {
       {/* 移动端全屏抽屉 */}
       <div
         className={cn(
-          'fixed inset-x-0 top-[57px] z-40 origin-top overflow-hidden border-b border-ink-900/[0.07] bg-white/95 backdrop-blur-2xl transition-all duration-300 ease-smooth lg:hidden',
+          'fixed inset-x-0 top-[57px] z-40 origin-top overflow-hidden border-b border-ink-900/[0.07] bg-white transition-all duration-300 ease-smooth lg:hidden',
           open
             ? 'pointer-events-auto max-h-[80vh] opacity-100'
             : 'pointer-events-none max-h-0 opacity-0'

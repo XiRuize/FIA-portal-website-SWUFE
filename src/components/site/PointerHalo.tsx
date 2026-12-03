@@ -163,9 +163,9 @@ export function PointerHalo() {
   return (
     <div
       aria-hidden
-      className='pointer-events-none fixed inset-0 z-[45] overflow-hidden mix-blend-multiply'
+      className='pointer-events-none fixed inset-0 z-[45] overflow-hidden'
     >
-      <div ref={followRef} className='halo-follow' data-active='false' />
+      <div ref={followRef} className='halo-follow mix-blend-multiply' data-active='false' />
       {/* 定位交给外层、缩放动画交给内层：CSS 动画的优先级高于内联 transform，
           两者写在同一元素上会互相覆盖，因此必须拆开 */}
       {ripples.map((r) => (
@@ -175,7 +175,7 @@ export function PointerHalo() {
           style={{ transform: `translate3d(${r.x}px, ${r.y}px, 0)` }}
         >
           <span
-            className='halo-ripple animate-halo-ripple'
+            className='halo-ripple animate-halo-ripple mix-blend-multiply'
             style={r.small ? { width: '10rem', height: '10rem' } : undefined}
           />
         </span>

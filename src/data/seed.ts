@@ -25,7 +25,7 @@ import type {
  * - 1 → 初版
  * - 2 → 「会友机构」由 100+ 调为 300+；历史沿革追加 2026 年节点
  */
-export const SEED_REV = 2;
+export const SEED_REV = 3;
 
 /** 生成稳定的占位配图（公开图床，加载失败时前端会自动降级为渐变兜底） */
 const pic = (seed: string, w = 1200, h = 640) =>
@@ -665,10 +665,11 @@ export const SEED_SETTINGS: SettingsMap = {
     '协会设会长团统筹整体工作，下设研究部、数据部、宣传部、外联部与赛事组。以下名单为 2026 届成员，姓名等信息待补充。',
   join_us:
     '招新面向全校本科生与研究生，不设专业限制。关注协会招新公告，或通过下方联系方式咨询。',
-  contact_address: '',
-  contact_email: '',
+  contact_address:
+    '成都市温江区柳台大道555号（西南财经大学柳林校区）\n成都市青羊区光华村街55号（西南财经大学光华校区）',
+  contact_email: 'researchfia@163.com',
   contact_phone: '',
-  contact_wechat: '',
+  contact_wechat: '西财金投',
   contact_extra: '',
   copyright: '© 西南财经大学金融投资协会',
   stock_api_base: '/api/stock',

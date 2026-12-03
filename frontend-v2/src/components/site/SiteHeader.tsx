@@ -169,7 +169,7 @@ export function SiteHeader() {
 
       <header
         className={cn(
-          'sticky top-0 z-50 border-b border-flare-200/70 bg-white/95 backdrop-blur',
+          'sticky top-0 z-50 border-b border-flare-200/70 bg-white',
           scrolled && 'shadow-[0_8px_24px_-20px_rgba(58,14,14,0.35)]'
         )}
       >

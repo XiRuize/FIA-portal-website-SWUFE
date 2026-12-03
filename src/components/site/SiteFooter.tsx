@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageSquare } from 'lucide-react';
 import { useContent } from '@/lib/store';
 import { getSetting, getRawSetting } from '@/lib/siteConfig';
 import { ADMIN_ENTRY, NAV_ITEMS } from './SiteHeader';
+import emblem from '@/assets/brand/fia-emblem-160.webp';
 
 /** 占位文案：信息尚未收集时统一展示，便于后续替换 */
 const PENDING = '信息待补充';
@@ -20,7 +21,7 @@ function ContactRow({ icon: Icon, label, value }: ContactRowProps) {
       <Icon className='mt-0.5 h-4 w-4 shrink-0 text-flare-400' />
       <span className='min-w-0'>
         <span className='text-ink-400'>{label}：</span>
-        <span className={empty ? 'text-ink-300' : 'break-all text-ink-700'}>
+        <span className={empty ? 'text-ink-300' : 'whitespace-pre-line break-words text-ink-700'}>
           {empty ? PENDING : value}
         </span>
       </span>
@@ -52,9 +53,14 @@ export function SiteFooter() {
       <div className='relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-3'>
         <div>
           <div className='flex items-center gap-3'>
-            <span className='flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-flare-500 to-flare-600 text-sm font-bold text-white shadow-card'>
-              {shortName.slice(0, 1)}
-            </span>
+            <img
+              src={emblem}
+              alt=''
+              width={36}
+              height={36}
+              decoding='async'
+              className='h-9 w-9 shrink-0 rounded-full bg-white object-contain ring-1 ring-ink-900/5'
+            />
             <h3 className='text-lg font-bold text-ink-900'>{shortName}</h3>
           </div>
           <p className='num mt-2 text-[10px] uppercase tracking-[0.16em] text-ink-400'>
@@ -83,24 +89,11 @@ export function SiteFooter() {
               value={getRawSetting(settings, 'contact_email')}
             />
             <ContactRow
-              icon={Phone}
-              label='电话'
-              value={getRawSetting(settings, 'contact_phone')}
-            />
-            <ContactRow
               icon={MessageSquare}
               label='公众号'
               value={getRawSetting(settings, 'contact_wechat')}
             />
-            <ContactRow
-              icon={MessageSquare}
-              label='其他'
-              value={getRawSetting(settings, 'contact_extra')}
-            />
           </ul>
-          <p className='mt-4 text-xs text-ink-400'>
-            联系方式待社团确认后补充，可在内容管理中直接编辑。
-          </p>
         </div>
 
         <div>

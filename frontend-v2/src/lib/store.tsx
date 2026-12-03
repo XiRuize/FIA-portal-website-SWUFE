@@ -17,6 +17,7 @@ import {
   type ReactNode,
 } from 'react';
 import { remoteApi } from './contentApi';
+import { SEED_ARTICLES, SEED_MEMBERS, SEED_SETTINGS, SEED_TIMELINE } from '@/data/seed';
 import { useAuth } from './auth';
 import type {
   ArticleInput,
@@ -96,9 +97,21 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       if(generation!==request.current)return;
       setArticles(a); setTimeline(t); setMembers(m); setSettingRows(s);
       setMode('cloud'); setNotice('');
-    } catch (error) {
-      if(generation===request.current)setNotice('协会服务器暂时无法连接，请稍后重试。');
-      throw error;
+    } catch {
+      // 后端暂未提供 /api/content/* 时，退回内置内容，保证页面不是一片空白；
+      // 一旦内容接口上线，这里会自动走上面的云端分支。
+      if(generation===request.current){
+        setArticles(SEED_ARTICLES.map((row)=>({...row})));
+        setTimeline(SEED_TIMELINE.map((row)=>({...row})));
+        setMembers(SEED_MEMBERS.map((row)=>({...row})));
+        setSettingRows(
+          Object.entries(SEED_SETTINGS).map(([key,value])=>({
+            id:`seed-setting-${key}`, key, value, description:'',
+          }))
+        );
+        setMode('local');
+        setNotice('协会服务器暂时无法连接，当前展示内置内容；登录与资料库需要后端可用。');
+      }
     } finally { if(generation===request.current)setLoading(false); }
   }, []);
   const reload = useCallback(async () => { await load(); }, [load]);

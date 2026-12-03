@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageSquare } from 'lucide-react';
 import { useContent } from '@/lib/store';
 import { getSetting, getRawSetting } from '@/lib/siteConfig';
 import { ADMIN_ENTRY, NAV_ITEMS } from './SiteHeader';
@@ -21,7 +21,7 @@ function ContactRow({ icon: Icon, label, value }: ContactRowProps) {
       <Icon className='mt-0.5 h-4 w-4 shrink-0 text-flare-600' />
       <span className='min-w-0'>
         <span className='text-ink-500'>{label}：</span>
-        <span className={empty ? 'text-ink-500' : 'break-all text-ink-800'}>
+        <span className={empty ? 'text-ink-500' : 'whitespace-pre-line break-words text-ink-800'}>
           {empty ? PENDING : value}
         </span>
       </span>
@@ -72,24 +72,11 @@ export function SiteFooter() {
               value={getRawSetting(settings, 'contact_email')}
             />
             <ContactRow
-              icon={Phone}
-              label='电话'
-              value={getRawSetting(settings, 'contact_phone')}
-            />
-            <ContactRow
               icon={MessageSquare}
               label='公众号'
               value={getRawSetting(settings, 'contact_wechat')}
             />
-            <ContactRow
-              icon={MessageSquare}
-              label='其他'
-              value={getRawSetting(settings, 'contact_extra')}
-            />
           </ul>
-          <p className='mt-4 text-xs text-ink-500'>
-            联系方式待社团确认后补充，可在内容管理中直接编辑。
-          </p>
         </div>
 
         <div>
