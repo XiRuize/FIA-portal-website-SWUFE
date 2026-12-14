@@ -5,15 +5,21 @@
 ## 流程
 
 1. 收集邮箱：准备一个 CSV（UTF-8），至少包含 `邮箱` 与 `昵称` 两列
-   （表头也接受 `email` / `nickname`），可另加 `姓名 / 部门 / 年级` 便于核对。
+   （表头也接受 `email` / `nickname`），可另加 `角色`（`admin` / `viewer`）与
+   `到期`（`YYYY-MM-DD` 或 `永久`），还可加 `姓名 / 部门 / 年级` 便于核对。
+
+   - 普通成员：角色留空或 `viewer`，到期填日期（如 `2027-07-31`）；
+   - 管理员：角色填 `admin`；`永久` 表示长期有效，否则填到期日期。
+
 2. 批量建号（在服务器 `server/` 目录、与线上同库的环境下执行）：
 
    ```bash
    cd /opt/fia-portal/current/server
    sudo -u fia-portal env $(grep -v '^#' /etc/fia-portal/portal.env | xargs) \
-     node scripts/bulk-viewer-accounts.mjs people.csv accounts.csv --expires=2027-07-31
+     node scripts/bulk-viewer-accounts.mjs people.csv accounts.csv
    ```
 
+   - 行内 `角色` / `到期` 优先；命令行也可用 `--role=admin --expires=2028-12-14` 兜底；
    - 已存在的账号会跳过（`note=exists`），不会重置口令；
    - 输出 `accounts.csv` 含**明文初始口令**，只用于发信，发完即删；
    - 口令为 10 位随机字母数字，首次登录后提示成员自行改密。

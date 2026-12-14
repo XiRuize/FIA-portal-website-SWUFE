@@ -39,16 +39,22 @@ def fmt_expiry(value: str) -> str:
         return value
 
 
-def build_message(nickname: str, email: str, password: str, expires_at: str) -> EmailMessage:
-    expiry = fmt_expiry(expires_at)
+def role_label(role: str) -> str:
+    return {"admin": "管理员", "viewer": "浏览成员"}.get(role or "viewer", "浏览成员")
+
+
+def build_message(nickname: str, email: str, password: str, expires_at: str, role: str = "viewer") -> EmailMessage:
+    expiry = fmt_expiry(expires_at) if expires_at else ""
+    expiry_text = f"有效期至 {expiry}" if expiry else "长期有效"
     text = f"""亲爱的 {nickname} 同学：
 
 您好！感谢您加入西南财经大学金融投资协会（FIA）。协会网站（仅限 VPN 内网访问）的账号已为您开通，信息如下：
 
   账号（邮箱）：{email}
   昵称：{nickname}
+  账号类型：{role_label(role)}
   初始密码：{password}
-  有效期至：{expiry}
+  {expiry_text}
 
 使用方式：
   1. 连接协会提供的 VPN；
@@ -68,8 +74,9 @@ def build_message(nickname: str, email: str, password: str, expires_at: str) -> 
   <table cellpadding="8" cellspacing="0" style="border-collapse:collapse;background:#faf5f5;border:1px solid #e7c7c7">
     <tr><td style="color:#8c6b6b">账号（邮箱）</td><td><strong>{email}</strong></td></tr>
     <tr><td style="color:#8c6b6b">昵称</td><td>{nickname}</td></tr>
+    <tr><td style="color:#8c6b6b">账号类型</td><td>{role_label(role)}</td></tr>
     <tr><td style="color:#8c6b6b">初始密码</td><td><strong style="font-family:Consolas,monospace;font-size:15px">{password}</strong></td></tr>
-    <tr><td style="color:#8c6b6b">有效期至</td><td>{expiry}</td></tr>
+    <tr><td style="color:#8c6b6b">有效期</td><td>{'至 ' + expiry if expiry else '长期有效'}</td></tr>
   </table>
   <p>使用方式：</p>
   <ol>
@@ -117,7 +124,7 @@ def main() -> int:
 
     if args.dry_run:
         for row in rows:
-            msg = build_message(row["nickname"], row["email"], "******", row["expiresAt"])
+            msg = build_message(row["nickname"], row["email"], "******", row.get("expiresAt", ""), row.get("role", "viewer"))
             print(f"[dry-run] {row['email']} | {row['nickname']} | {msg['Subject']}")
         print(f"共 {len(rows)} 封（演练）")
         return 0
@@ -127,7 +134,7 @@ def main() -> int:
     with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=context, timeout=30) as smtp:
         smtp.login(FROM_ADDR, password)
         for index, row in enumerate(rows, start=1):
-            msg = build_message(row["nickname"], row["email"], row["password"], row["expiresAt"])
+            msg = build_message(row["nickname"], row["email"], row["password"], row.get("expiresAt", ""), row.get("role", "viewer"))
             try:
                 smtp.send_message(msg)
                 sent += 1

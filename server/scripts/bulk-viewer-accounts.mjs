@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 /**
- * 批量创建 viewer 账号：账号 = 邮箱，昵称 = displayName。
+ * 批量创建账号：账号 = 邮箱，昵称 = displayName，可选角色与到期时间。
  *
  * 用法（在 server/ 目录下执行，需与线上同一份 .env / 数据库路径）：
  *
- *   node scripts/bulk-viewer-accounts.mjs people.csv accounts.csv --expires=2027-07-31
+ *   node scripts/bulk-viewer-accounts.mjs people.csv accounts.csv \
+ *     [--role=viewer|admin] [--expires=2027-07-31]
  *
- * 输入 CSV（UTF-8，可带 BOM）至少两列：邮箱 / 昵称（支持中文表头或 email, nickname）
- * 输出 CSV：email, nickname, password, expiresAt, note —— **含明文初始口令**，
- *   只用于随后发信，发完即删，不要提交到 git。
+ * 输入 CSV（UTF-8，可带 BOM）至少两列：邮箱 / 昵称（支持 email, nickname）。
+ * 可选列：角色（admin / viewer）、到期（YYYY-MM-DD 或「永久」）。
+ * 行内取值优先于命令行参数；viewer 必须有到期时间，admin 可以永久。
  *
- * 已存在的账号会跳过（不会重置口令），并在输出里标 exists。
+ * 输出 CSV：email, nickname, role, password, expiresAt, note —— **含明文初始口令**，
+ * 只用于随后发信，发完即删，不要提交到 git。已存在的账号跳过（不重置口令）。
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
@@ -20,11 +22,20 @@ import { createAccountService, EMAIL_PATTERN, normalizeUsername } from '../src/l
 
 const args = process.argv.slice(2);
 const positional = args.filter((a) => !a.startsWith('--'));
-const expiresArg = args.find((a) => a.startsWith('--expires='))?.split('=')[1] ?? '2027-07-31';
+const flag = (name, fallback = '') =>
+  args.find((a) => a.startsWith(`--${name}=`))?.split('=').slice(1).join('=') ?? fallback;
+const defaultRole = flag('role', 'viewer');
+const defaultExpires = flag('expires', '');
 const [inputPath, outputPath] = positional;
 
 if (!inputPath || !outputPath) {
-  console.error('用法: node scripts/bulk-viewer-accounts.mjs <people.csv> <accounts.csv> [--expires=2027-07-31]');
+  console.error(
+    '用法: node scripts/bulk-viewer-accounts.mjs <people.csv> <accounts.csv> [--role=viewer|admin] [--expires=2027-07-31]'
+  );
+  process.exit(1);
+}
+if (!['viewer', 'admin'].includes(defaultRole)) {
+  console.error('--role 只能是 viewer 或 admin');
   process.exit(1);
 }
 
@@ -67,6 +78,15 @@ function makePassword(length = 10) {
   return out;
 }
 
+/** 到期：空 / 永久 → null；YYYY-MM-DD → 当天 23:59:59（北京时间） */
+function parseExpiry(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw || ['永久', '长期', 'permanent', 'forever', '-'].includes(raw.toLowerCase())) return null;
+  const iso = new Date(`${raw}T23:59:59+08:00`).toISOString();
+  if (Number.isNaN(new Date(iso).getTime())) throw new Error(`到期时间无效：${raw}`);
+  return iso;
+}
+
 const rows = parseCsv(readFileSync(inputPath, 'utf8'));
 if (rows.length < 2) {
   console.error('输入文件没有数据行');
@@ -74,16 +94,13 @@ if (rows.length < 2) {
 }
 
 const header = rows[0].map((h) => h.trim().toLowerCase());
-const emailIdx = header.findIndex((h) => ['邮箱', 'email', 'e-mail'].includes(h));
-const nickIdx = header.findIndex((h) => ['昵称', 'nickname', 'name', '姓名'].includes(h));
+const col = (...names) => header.findIndex((h) => names.includes(h));
+const emailIdx = col('邮箱', 'email', 'e-mail');
+const nickIdx = col('昵称', 'nickname', 'name', '姓名');
+const roleIdx = col('角色', 'role');
+const expiresIdx = col('到期', '到期时间', 'expires', 'expiresat', 'expiry');
 if (emailIdx < 0 || nickIdx < 0) {
   console.error('表头需包含「邮箱 / email」和「昵称 / nickname」两列');
-  process.exit(1);
-}
-
-const expiresAt = new Date(`${expiresArg}T23:59:59+08:00`).toISOString();
-if (!(new Date(expiresAt).getTime() > Date.now())) {
-  console.error('有效期必须晚于当前时间：', expiresArg);
   process.exit(1);
 }
 
@@ -96,16 +113,33 @@ let created = 0;
 for (const row of rows.slice(1)) {
   const email = normalizeUsername(row[emailIdx]);
   const nickname = String(row[nickIdx] ?? '').trim();
+  const role = String(roleIdx >= 0 ? row[roleIdx] ?? '' : '').trim() || defaultRole;
+  const expiresInput = String(expiresIdx >= 0 ? row[expiresIdx] ?? '' : '').trim() || defaultExpires;
   if (!email) continue;
   if (!EMAIL_PATTERN.test(email) || email.length > 254) {
-    out.push([email, nickname, '', expiresAt, 'invalid-email']);
+    out.push([email, nickname, role, '', '', 'invalid-email']);
+    continue;
+  }
+  if (!['viewer', 'admin'].includes(role)) {
+    out.push([email, nickname, role, '', '', 'invalid-role']);
+    continue;
+  }
+  let expiresAt = null;
+  try {
+    expiresAt = parseExpiry(expiresInput);
+  } catch (err) {
+    out.push([email, nickname, role, '', '', `invalid-expiry:${err.message}`]);
+    continue;
+  }
+  if (role === 'viewer' && !expiresAt) {
+    out.push([email, nickname, role, '', '', 'expiry-required']);
     continue;
   }
   const password = makePassword();
   const result = await accounts.createAccount({
     username: email,
     password,
-    role: 'viewer',
+    role,
     displayName: nickname || email,
     note: '批量开通',
     expiresAt,
@@ -114,15 +148,15 @@ for (const row of rows.slice(1)) {
   });
   if (result.ok) {
     created += 1;
-    out.push([email, nickname, password, expiresAt, 'created']);
+    out.push([email, nickname, role, password, expiresAt ?? '', 'created']);
   } else if (result.code === 'USERNAME_TAKEN') {
-    out.push([email, nickname, '', expiresAt, 'exists']);
+    out.push([email, nickname, role, '', expiresAt ?? '', 'exists']);
   } else {
-    out.push([email, nickname, '', expiresAt, `failed:${result.code}`]);
+    out.push([email, nickname, role, '', expiresAt ?? '', `failed:${result.code}`]);
   }
 }
 
-const lines = ['email,nickname,password,expiresAt,note'];
+const lines = ['email,nickname,role,password,expiresAt,note'];
 for (const r of out) lines.push(r.map(csvCell).join(','));
 writeFileSync(outputPath, `\uFEFF${lines.join('\n')}\n`, 'utf8');
 
