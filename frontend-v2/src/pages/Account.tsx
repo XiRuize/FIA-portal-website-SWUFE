@@ -37,16 +37,16 @@ export default function Account() {
     await call(`/api/admin/resources/upload?${query}`, { method: 'POST', body: file });
   };
   return <div>
-    <PageHero title='我的账号与文件' description='使用当前 VPN 账号，无需再次登录。所有板块开放浏览，每个人管理自己上传的文件。' />
+    <PageHero title='我的账号与文件' description='登录后可管理自己上传的文件；每个账号只能修改或删除自己上传的内容。' />
     <section className='mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 sm:py-14'>
       <div className='flex flex-wrap items-center gap-5 rounded-lg border border-flare-200 bg-white p-6'>
         <span role='img' aria-label='默认空白头像' className='flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-flare-50 ring-1 ring-flare-200'><UserRound className='h-12 w-12 text-flare-300' strokeWidth={1} /></span>
-        <div className='min-w-0 flex-1'><h2 className='font-serif text-xl font-bold text-ink-900'>{account?.displayName || (status === 'checking' ? '正在识别 VPN 账号…' : '暂未识别 VPN 账号')}</h2>
-          <p className='mt-2 text-sm text-ink-500'>{[account?.grade, account?.department].filter(Boolean).join(' · ') || '账号姓名与前置登记网站的 VPN 身份同步'}</p>
+        <div className='min-w-0 flex-1'><h2 className='font-serif text-xl font-bold text-ink-900'>{account?.displayName || (status === 'checking' ? '正在识别账号…' : '尚未登录')}</h2>
+          <p className='mt-2 text-sm text-ink-500'>{[account?.grade, account?.department].filter(Boolean).join(' · ') || '账号身份由网站登录态确定'}</p>
         </div>
         <button type='button' disabled={busy} onClick={() => void run(async () => { await refresh(); })} className='inline-flex h-10 items-center gap-1.5 rounded-md border border-ink-900/10 bg-white px-3 text-sm text-ink-700 transition-colors hover:border-flare-300 hover:text-flare-700 disabled:opacity-50'><RefreshCw aria-hidden className='h-4 w-4' />刷新身份</button>
       </div>
-      {!account && status !== 'checking' && <p className='rounded-md border border-gold-200 bg-gold-50 p-4 text-sm text-gold-800'>仍可浏览和下载所有板块。上传、修改和删除文件前，请连接自己的 VPN，稍等片刻后刷新身份。</p>}
+      {!account && status !== 'checking' && <p className='rounded-md border border-gold-200 bg-gold-50 p-4 text-sm text-gold-800'>仍可浏览和下载目前开放的板块。上传、修改和删除文件前，请先登录。</p>}
       <div className='rounded-lg border border-flare-200 bg-white p-6'>
         <h2 className='font-serif text-xl font-bold text-ink-900'>我的文件</h2>
         <p className='mt-2 text-sm leading-6 text-ink-600'>上传的文件对所有访问者可见。你可以修改标题、替换内容或删除自己的文件；历史文件和他人的文件不在此列。单文件上限 200 MB。</p>

@@ -313,7 +313,7 @@ export function createResourceService(db, config) {
       /** 展示为「上传时间」，取自文件系统修改时间 */
       uploadedAt: String(row.mtime),
       kind: String(row.kind),
-      accessLevel: String(row.access_level),
+      accessLevel: config.publicBrowsing ? 'public' : String(row.access_level),
       likes: Number(row.likes ?? 0),
       liked: Boolean(liked),
       /** 作品属性（仅「社团成员产出」有值，其余为空） */

@@ -17,6 +17,7 @@
 import { createReadStream, promises as fsp } from 'node:fs';
 import { statSync } from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { ALL_CATEGORY, ALL_DISPLAY_CATEGORIES, MODULES } from '../lib/categorize.js';
 import {
   RESTRICTED_CATEGORIES,
@@ -111,6 +112,7 @@ export function createResourceRoutes(ctx) {
 
   /** 受限内容的会话校验 */
   function requireSession(req, res) {
+    if (config.publicBrowsing) return { authenticated: false };
     const identity = ctx.identityOf(req);
     if (!identity.authenticated) {
       http.sendError(
@@ -166,6 +168,8 @@ export function createResourceRoutes(ctx) {
     const etag = `W/"${id}-${opened.size}-${new Date(String(opened.row.mtime)).getTime()}"`;
     const baseHeaders = {
       'Content-Type': opened.mimeType,
+      'Content-Security-Policy': 'sandbox',
+      'X-Content-Type-Options': 'nosniff',
       // 中文文件名必须走 RFC 5987 的 filename* 形式
       'Content-Disposition': ctx.http.contentDisposition(opened.fileName, disposition),
       'Accept-Ranges': 'bytes',
@@ -229,7 +233,7 @@ export function createResourceRoutes(ctx) {
       if (restricted && !requireSession(req, res)) return;
 
       const identity = ctx.identityOf(req);
-      const canViewRestricted = Boolean(identity.authenticated);
+      const canViewRestricted = Boolean(config.publicBrowsing || identity.authenticated);
 
       // 首页「会友去向／合作单位」要读 logo 素材，而 logo 属于非资料目录。
       // 放行面必须**按目录收窄**：只有显式点名 logo 才放行，否则一律排除。
@@ -303,7 +307,7 @@ export function createResourceRoutes(ctx) {
       // 与 list 一致：访客只看到公开条目的统计
       const url = new URL(req.url, 'http://localhost');
       const module = url.searchParams.get('module') === 'productions' ? 'productions' : 'library';
-      const canViewRestricted = Boolean(ctx.identityOf(req).authenticated);
+      const canViewRestricted = Boolean(config.publicBrowsing || ctx.identityOf(req).authenticated);
       const scope = {
         module,
         ...(canViewRestricted ? {} : { excludeAccessLevel: 'member' }),
@@ -450,13 +454,13 @@ export function createResourceRoutes(ctx) {
           })),
           accessLevels: [
             { value: 'public', label: '公开（所有访客可见）' },
-            { value: 'member', label: '仅成员（需登录，含临时账号）' },
+            ...(config.publicBrowsing ? [] : [{ value: 'member', label: '仅成员' }]),
           ],
           maxBytes: config.uploadMaxBytes,
           /** 前端据此给出「单文件上限 xx MB」的提示 */
           maxSizeText: resources.humanSize(config.uploadMaxBytes),
           /** 受限目录：这些目录下的文件默认按 member 处理 */
-          restrictedDirs: [...(config.restrictedCategories ?? [])],
+          restrictedDirs: config.publicBrowsing ? [] : [...(config.restrictedCategories ?? [])],
         },
         200,
         ctx.cors
@@ -481,6 +485,14 @@ export function createResourceRoutes(ctx) {
 
       const url = new URL(req.url, 'http://localhost');
       const q = url.searchParams;
+      if (config.vpnIdentityPath) {
+        const original = sanitizeFileName(q.get('fileName'));
+        if (!original) return http.sendError(res, 400, 'INVALID_FILENAME', '请选择带扩展名的文件', ctx.cors);
+        q.set('fileName', randomUUID() + '-' + original.slice(-130));
+        if (!q.get('title')) q.set('title', original.replace(/\.[^.]+$/, ''));
+        q.set('author', admin.account.displayName);
+        q.set('accessLevel', 'public');
+      }
 
       const target = resolveUploadTarget(
         config.materialsDir,
@@ -590,6 +602,7 @@ export function createResourceRoutes(ctx) {
         );
       }
 
+      if (config.vpnIdentityPath) ctx.db.prepare('INSERT OR REPLACE INTO file_owners(rel_path, owner_id) VALUES (?, ?)').run(target.rel, admin.account.username);
       return http.sendOk(
         res,
         {
@@ -623,6 +636,7 @@ export function createResourceRoutes(ctx) {
       const row = resources.getRowById(id);
       if (!row) return http.sendError(res, 404, 'NOT_FOUND', '资料不存在', ctx.cors);
 
+      if (config.vpnIdentityPath && !ctx.ownedBy(row, admin)) return http.sendError(res, 403, 'NOT_OWNER', '只能修改自己上传的文件', ctx.cors);
       const body = await http.readJsonBody(req);
       const patch = {};
 
@@ -644,7 +658,7 @@ export function createResourceRoutes(ctx) {
         if (!['public', 'member'].includes(value)) {
           return http.sendError(res, 400, 'INVALID_ACCESS_LEVEL', '访问级别只能是 public 或 member', ctx.cors);
         }
-        patch.accessLevel = value;
+        patch.accessLevel = config.publicBrowsing ? 'public' : value;
       }
       for (const key of ['title', 'author', 'authorTitle', 'authorNote', 'summary']) {
         if (body?.[key] !== undefined) patch[key] = String(body[key]).trim();
@@ -692,7 +706,7 @@ export function createResourceRoutes(ctx) {
      * 或删了文件想让库同步。平时不需要调用 —— 启动时与每次上传后都会自动扫。
      */
     rescan(req, res) {
-      const admin = guards.resources(req, res);
+      const admin = guards.admin(req, res);
       if (!admin) return;
 
       try {

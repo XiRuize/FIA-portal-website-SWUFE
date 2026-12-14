@@ -158,7 +158,7 @@ export function SiteHeader() {
             {signedIn ? (
               <>
                 <span aria-hidden='true' className='h-3 w-px bg-flare-50/30' />
-                <span>VPN 已识别</span>
+                <span>已登录</span>
               </>
             ) : null}
             <span aria-hidden='true' className='h-3 w-px bg-flare-50/30' />

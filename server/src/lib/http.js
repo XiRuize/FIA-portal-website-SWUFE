@@ -249,6 +249,7 @@ export function writeBodyToFile(req, destPath, limit) {
 
     out.on('error', fail);
     req.on('error', fail);
+    req.on('aborted', () => fail(new Error('UPLOAD_ABORTED')));
 
     req.on('data', (chunk) => {
       if (settled) return;

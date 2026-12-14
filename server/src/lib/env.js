@@ -120,6 +120,8 @@ export function buildConfig(env) {
   );
 
   return {
+    publicBrowsing: env.bool('PUBLIC_BROWSING', false),
+    vpnIdentityPath: env.get('VPN_IDENTITY_PATH', ''),
     port: env.int('PORT', 8787),
     host: env.get('HOST', '127.0.0.1'),
     dbPath,

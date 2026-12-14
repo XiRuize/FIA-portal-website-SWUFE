@@ -190,6 +190,11 @@ curl -s http://127.0.0.1:5173/api/health           # 经前端代理访问后端
 
 ## 九、部署
 
+> 线上是 **VPN 内网部署**（交接包的形态）：不走公网、不备案，成员连上 VPN 后访问
+> `http://10.78.0.1:8080/`（及 `/v2/`），后端只监听 `127.0.0.1:18780`。
+> 具体步骤见 **[`deploy/VPN-INTERNAL.md`](deploy/VPN-INTERNAL.md)**。
+> 下面的 `deploy/README.md` 是「公网 + 备案」的备用路径，当前生产不走这条。
+
 生产环境是 **一台境内云服务器 + Nginx + systemd**，
 **不能使用静态托管**（Vercel / Netlify / GitHub Pages 均不可行）——
 后端是持有 SQLite 的常驻进程，且素材需与后端同机。

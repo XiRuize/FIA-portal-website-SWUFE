@@ -87,9 +87,9 @@ export function createAuthRoutes(ctx) {
               role: identity.account.role,
               account: identity.account,
               capabilities: identity.account.capabilities,
-              expiresAt: identity.session.expires_at,
+              expiresAt: identity.session?.expires_at ?? null,
               /** 距过期剩余秒数（临时账号前端可用来提示） */
-              expiresInSec: Math.max(
+              expiresInSec: config.vpnIdentityPath ? null : Math.max(
                 0,
                 Math.floor(
                   (new Date(String(identity.session.expires_at)).getTime() - Date.now()) / 1000

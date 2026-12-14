@@ -18,7 +18,7 @@
 import path from 'node:path';
 import { buildConfig, createEnv } from '../src/lib/env.js';
 import { openDatabase } from '../src/lib/db.js';
-import { runScan, walkSync, isRestrictedCategory } from '../src/lib/scan.js';
+import { runScan, walkSync, isRestrictedCategory, loadResourceMeta } from '../src/lib/scan.js';
 import {
   classifyItem,
   isLibraryItem,
@@ -44,7 +44,7 @@ const db = openDatabase(config.dbPath);
 
 let result;
 try {
-  result = runScan(db, { materialsDir });
+  result = runScan(db, { materialsDir, resourceMeta: loadResourceMeta(config.resourceMetaPath) });
 } catch (err) {
   console.error('写入失败，已回滚：', err);
   db.close();

@@ -1,12 +1,13 @@
 /**
- * 内容数据访问层（基于平台「数据表 SQL 操作 API」，本质是工作流）。
+ * 内容数据访问层（对接自建后端的 SQLite 内容接口）。
  *
- * 调用路径：POST /api/page/w/{token}
+ * 调用路径：POST /api/content/<collection>/<action>
  *  - 同源调用，浏览器自动携带登录态，**不要**在请求头里放 Authorization。
  *  - 查询类业务数据在 `data.outputList`；写操作只回 `success`，不回填新 id。
+ *  - 读公开内容不需要登录；写内容需要管理员会话（后端按会话判定）。
  *
- * ⚠️ 端点 token 一律从 `.project.md` 取，不要凭记忆。
- * ⚠️ 对任意 API 执行 table-sql-update 后 token 会重新生成，必须同步更新下表。
+ * ⚠️ 这套接口与第二套前端（frontend-v2）共用同一份数据源，
+ *    与旧版的 `/api/page/w/<token>` 平台接口已彻底脱钩。
  */
 import type {
   Article,
@@ -17,27 +18,27 @@ import type {
   TimelineEvent,
 } from './types';
 
-/** 功能名 → 端点 token（来源：.project.md §3） */
+/** 功能名 → 后端内容接口路径（`<collection>/<action>`） */
 export const ENDPOINTS = {
-  articleList: '17898056835263239',
-  articleInsert: '17898056835263240',
-  articleUpdate: '17898056835263241',
-  articleDelete: '17898056845263242',
-  timelineList: '17898056845263243',
-  timelineInsert: '17898056845263244',
-  timelineUpdate: '17898056845263245',
-  timelineDelete: '17898056845263246',
-  memberList: '17898056855263247',
-  memberInsert: '17898056855263248',
-  memberUpdate: '17898056855263249',
-  memberDelete: '17898056855263250',
-  settingList: '17898057015263251',
-  settingInsert: '17898056865263252',
-  settingUpdate: '17898056865263253',
-  settingDelete: '17898056865263254',
+  articleList: 'articles/list',
+  articleInsert: 'articles/create',
+  articleUpdate: 'articles/update',
+  articleDelete: 'articles/delete',
+  timelineList: 'timeline/list',
+  timelineInsert: 'timeline/create',
+  timelineUpdate: 'timeline/update',
+  timelineDelete: 'timeline/delete',
+  memberList: 'members/list',
+  memberInsert: 'members/create',
+  memberUpdate: 'members/update',
+  memberDelete: 'members/delete',
+  settingList: 'settings/list',
+  settingInsert: 'settings/create',
+  settingUpdate: 'settings/update',
+  settingDelete: 'settings/delete',
 } as const;
 
-const API_PATH_PREFIX = '/api/page/w';
+const API_PATH_PREFIX = '/api/content';
 
 /** 统一响应外壳 */
 interface ApiEnvelope<T> {

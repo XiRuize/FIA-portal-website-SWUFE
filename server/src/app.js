@@ -25,11 +25,18 @@ import { createAdminRoutes } from './routes/admin.js';
 import { createAccessService } from './lib/access.js';
 import { createStatsService } from './lib/stats.js';
 import { createThrottles } from './lib/throttle.js';
+import { createContentRoutes } from './routes/content.js';
+import { vpnIdentity } from './lib/vpn-identity.js';
+import { createOwnedRoutes } from './routes/owned.js';
 import { createGuards } from './lib/guards.js';
 
 /** 路由表：method + 路径模板（`:name` 为参数段） */
 const ROUTES = [
   ['GET', '/api/health', 'health'],
+  ['GET', '/api/my/files', 'owned.list'],
+  ['DELETE', '/api/my/files/:id', 'owned.remove'],
+  ['PUT', '/api/my/files/:id', 'owned.replace'],
+  ['POST', '/api/content/:collection/:action', 'content.handle'],
 
   ['POST', '/api/auth/login', 'auth.login'],
   ['POST', '/api/auth/logout', 'auth.logout'],
@@ -155,7 +162,7 @@ export function createApp(options) {
   const db = options.db ?? openDatabase(options.dbPath ?? config.dbPath);
   const log = options.logger ?? httpx.log;
   const fingerprintSecret = options.fingerprintSecret ?? process.env.FINGERPRINT_SECRET ?? '';
-  const cookieSecure = options.cookieSecure ?? false;
+  const cookieSecure = options.cookieSecure ?? config.cookieSecure ?? false;
 
   const accounts = createAccountService(db, config);
   const resources = createResourceService(db, config);
@@ -243,6 +250,10 @@ export function createApp(options) {
     /** 请求级身份解析 */
     identityOf(req) {
       if (req.__identity !== undefined) return req.__identity;
+      if (config.vpnIdentityPath) {
+        req.__identity = vpnIdentity(req, this) ?? { authenticated: false, account: null, session: null };
+        return req.__identity;
+      }
       const token = this.cookiesOf(req)[config.cookieName];
       const resolved = accounts.resolveSession(token);
       req.__identity = resolved
@@ -278,6 +289,7 @@ export function createApp(options) {
   const settingsRoutes = createSettingsRoutes(ctx);
   const publicRoutes = createPublicRoutes(ctx);
   const adminRoutes = createAdminRoutes(ctx);
+  const contentRoutes = createContentRoutes(ctx);
 
   const handlers = {
     health(req, res) {
@@ -286,7 +298,7 @@ export function createApp(options) {
         {
           status: 'ok',
           service: 'swufe-fia-backend',
-          version: '1.0.0',
+          version: config.vpnIdentityPath ? '2.0.0-vpn-files' : '1.0.0',
           time: new Date().toISOString(),
           materialsDir: config.materialsDir,
         },
@@ -295,6 +307,7 @@ export function createApp(options) {
       );
     },
     auth,
+    owned: createOwnedRoutes(ctx),
     accounts: accountRoutes,
     resources: resourceRoutes,
     news: newsRoutes,
@@ -302,6 +315,7 @@ export function createApp(options) {
     settings: settingsRoutes,
     public: publicRoutes,
     admin: adminRoutes,
+    content: contentRoutes,
   };
 
   /**
@@ -377,6 +391,15 @@ export function createApp(options) {
         return;
       }
 
+      if (config.vpnIdentityPath && (['auth.login', 'auth.logout', 'auth.changePassword', 'public.requestAccess'].includes(matched.target) || matched.target.startsWith('accounts.') || ['admin.accessRequests','admin.notifications','admin.approveRequest','admin.rejectRequest','admin.markNotificationSent'].includes(matched.target))) {
+        return httpx.sendError(res, 410, 'VPN_IDENTITY_ONLY', '主站已改为 VPN 身份，无需单独登录或申请账号', ctx.cors);
+      }
+      if (config.vpnIdentityPath && !['GET','HEAD','OPTIONS'].includes(req.method) && !matched.target.endsWith('.list') && !['content.handle','public.pageView','resources.like','resources.unlike','news.like','news.unlike'].includes(matched.target)) {
+        const origin = req.headers.origin;
+        if (req.headers['sec-fetch-site'] === 'cross-site' || (origin && origin !== `http://${req.headers.host}` && origin !== `https://${req.headers.host}` && !config.corsOrigins.includes(origin))) {
+          return httpx.sendError(res, 403, 'CROSS_SITE_WRITE', '请从本站提交文件操作', ctx.cors);
+        }
+      }
       await fn(req, res, matched.params);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
