@@ -80,7 +80,7 @@ SMTP_HOST=smtp.163.com
 SMTP_PORT=465
 SMTP_USER=researchfia@163.com
 SMTP_PASS=<163 邮箱授权密码>
-PUBLIC_SITE_URL=http://10.78.0.1:8080/
+PUBLIC_SITE_URL=http://www.fia2002.cn/
 # 注册账号默认有效期（天，默认 730）
 REGISTER_TTL_DAYS=730
 ```

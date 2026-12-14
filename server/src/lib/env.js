@@ -130,8 +130,8 @@ export function buildConfig(env) {
     smtpUser: env.get('SMTP_USER', 'researchfia@163.com'),
     smtpPass: env.get('SMTP_PASS', ''),
     smtpFrom: env.get('SMTP_FROM', '') || env.get('SMTP_USER', 'researchfia@163.com'),
-    /** 站点对外地址，用于邮件里的登录链接 */
-    publicSiteUrl: env.get('PUBLIC_SITE_URL', 'http://10.78.0.1:8080/'),
+    /** 站点对外地址，用于邮件里的登录链接（VPN 内网域名） */
+    publicSiteUrl: env.get('PUBLIC_SITE_URL', 'http://www.fia2002.cn/'),
     port: env.int('PORT', 8787),
     host: env.get('HOST', '127.0.0.1'),
     dbPath,
