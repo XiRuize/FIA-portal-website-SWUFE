@@ -8,6 +8,8 @@ import News from '@/pages/News';
 import ArticleDetail from '@/pages/ArticleDetail';
 import Admin from '@/pages/Admin';
 import Login from '@/pages/Login';
+import Register from '@/pages/Register';
+import Account from '@/pages/Account';
 import ProductionDetail from '@/pages/ProductionDetail';
 import NotFound from '@/pages/NotFound';
 
@@ -15,7 +17,7 @@ export const router = createHashRouter([{ path: '/', element: <SiteLayout />, ch
  { index: true, element: <Home /> },
  { path: 'history', element: <History /> }, { path: 'resources', element: <Resources /> },
  { path: 'news', element: <News /> }, { path: 'article/:id', element: <ArticleDetail /> },
- { path: 'account', element: <Login /> }, { path: 'login', element: <Login /> },
+ { path: 'account', element: <Account /> }, { path: 'login', element: <Login /> }, { path: 'register', element: <Register /> },
  { path: 'productions', element: <Productions /> },
  { path: 'production/:id', element: <ProductionDetail /> },
  { path: 'admin', element: <Admin /> }, { path: '*', element: <NotFound /> },

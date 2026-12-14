@@ -8,6 +8,7 @@ import News from '@/pages/News';
 import ArticleDetail from '@/pages/ArticleDetail';
 import Admin from '@/pages/Admin';
 import Login from '@/pages/Login';
+import Register from '@/pages/Register';
 import ProductionDetail from '@/pages/ProductionDetail';
 import NotFound from '@/pages/NotFound';
 import RequireAuth from '@/components/auth/RequireAuth';
@@ -40,6 +41,7 @@ export const router = createHashRouter([
       { path: 'news', element: <News /> },
       { path: 'article/:id', element: <ArticleDetail /> },
       { path: 'login', element: <Login /> },
+      { path: 'register', element: <Register /> },
 
       {
         path: 'productions',

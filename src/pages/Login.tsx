@@ -500,7 +500,20 @@ export function Login() {
           再给「没有账号」的人一条出口。顺序反过来会让前者每次都要先划过一段
           与自己无关的表单。
         */}
-        <AccessRequestPanel defaultOpen={fromProductions || fromAdmin} />
+        <div className='mt-6 rounded-2xl border border-brand-200 bg-brand-50/60 p-5 text-center'>
+          <p className='text-sm text-ink-700'>还没有账号？</p>
+          <p className='mt-1 text-xs leading-relaxed text-ink-500'>
+            连上 VPN 的成员可以用邮箱自助注册，注册成功后登录信息会发送到你的邮箱。
+          </p>
+          <Link
+            to='/register'
+            className='mt-3 inline-flex items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-800'
+          >
+            用邮箱注册
+          </Link>
+        </div>
+
+        <AccessRequestPanel defaultOpen={false} />
 
         <p className='mt-6 text-center text-xs leading-relaxed text-ink-400'>
           忘记口令？请联系协会负责人

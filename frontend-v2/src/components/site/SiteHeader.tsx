@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Activity, ChevronRight, UserRound, Menu, Settings, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useContent } from '@/lib/store';
@@ -66,7 +66,9 @@ export const ADMIN_ENTRY = { to: '/admin', label: '栏目与网站管理' } as c
  * @param variant `desktop` 走横向导航样式，`mobile` 走抽屉的整行卡片样式
  */
 function AdminEntryNav({ variant }: { variant: 'desktop' | 'mobile' }) {
- const { account } = useAuth();
+ const { status, account, logout } = useAuth();
+ const navigate = useNavigate();
+ const signedIn = status === 'authenticated';
  return <div className={variant === 'mobile' ? 'flex flex-col gap-1 py-2' : 'flex shrink-0 items-center gap-1 px-2'}>
   <NavLink
    to='/admin'
@@ -80,7 +82,7 @@ function AdminEntryNav({ variant }: { variant: 'desktop' | 'mobile' }) {
    <Settings aria-hidden='true' className='h-4 w-4 shrink-0' />栏目与网站管理
   </NavLink>
   <NavLink
-   to='/account'
+   to={signedIn ? '/account' : '/login'}
    className={({ isActive }) =>
     cn(
      'inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-2 text-sm transition-colors',
@@ -91,8 +93,17 @@ function AdminEntryNav({ variant }: { variant: 'desktop' | 'mobile' }) {
    <span className='flex h-8 w-8 items-center justify-center rounded-full border border-flare-200 bg-flare-50'>
     <UserRound aria-hidden='true' className='h-4 w-4 text-ink-500' />
    </span>
-   {account?.displayName || '我的账号'}
+   {signedIn ? account?.displayName || '我的账号' : '登录'}
   </NavLink>
+  {signedIn ? (
+   <button
+    type='button'
+    onClick={() => { void logout().then(() => navigate('/', { replace: true })); }}
+    className='inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2 text-sm text-ink-600 transition-colors hover:text-flare-700'
+   >
+    退出
+   </button>
+  ) : null}
  </div>;
 }
 

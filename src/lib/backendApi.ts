@@ -213,6 +213,15 @@ export const authApi = {
       { method: 'POST', body: { username, password } }
     ),
 
+  /** 自助注册（账号 = 邮箱）。成功即登录，并尝试发送注册通知邮件。 */
+  register: (input: { email: string; password: string; nickname?: string }) =>
+    request<{
+      account: Account;
+      expiresAt: string;
+      sessionTtlHours: number;
+      email: { to: string; sent: boolean; error: string };
+    }>('/api/auth/register', { method: 'POST', body: input, timeoutMs: 30_000 }),
+
   logout: () => request<{ loggedOut: boolean }>('/api/auth/logout', { method: 'POST' }),
 
   /** 取当前身份。未登录时返回 `authenticated: false`，不会抛错 */

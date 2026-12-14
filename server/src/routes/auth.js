@@ -1,8 +1,12 @@
 /**
- * 鉴权路由：登录 / 登出 / 当前身份 / 改密。
+ * 鉴权路由：注册 / 登录 / 登出 / 当前身份 / 改密。
  *
  * ⚠️ 此处**没有任何接口会返回口令或口令哈希**。前端只提交账号密码、拿回身份与权限。
+ *    （自助注册接口是唯一例外：它会用注册时填写的口令发一封通知邮件。）
  */
+import { EMAIL_PATTERN, ROLE_VIEWER, normalizeUsername } from '../lib/accounts.js';
+import { checkPasswordStrength } from '../lib/password.js';
+import { sendMail, buildRegisterMailText } from '../lib/mail.js';
 
 /**
  * @param {import('../lib/http.js')} http
@@ -12,6 +16,97 @@ export function createAuthRoutes(ctx) {
   const { accounts, config, http } = ctx;
 
   return {
+    /**
+     * POST /api/auth/register —— 成员自助注册（账号 = 邮箱）。
+     * 注册成功即下发会话（自动登录），并尝试发一封包含登录地址/账号/口令的邮件。
+     */
+    async register(req, res) {
+      const body = await http.readJsonBody(req);
+      const ip = ctx.clientIp(req);
+      const fingerprint = ctx.fingerprintOf(req) || ip;
+
+      const gate = ctx.throttles.register.hit(fingerprint);
+      if (!gate.allowed) {
+        return http.sendError(
+          res,
+          429,
+          'TOO_MANY_REQUESTS',
+          `注册过于频繁，请 ${gate.retryAfterSec} 秒后再试`,
+          ctx.cors
+        );
+      }
+
+      const email = normalizeUsername(body?.email);
+      const password = String(body?.password ?? '');
+      const nickname = String(body?.nickname ?? '').trim();
+
+      if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+        return http.sendError(res, 400, 'INVALID_EMAIL', '请填写有效的邮箱地址', ctx.cors);
+      }
+      if (nickname.length > 40) {
+        return http.sendError(res, 400, 'INVALID_NICKNAME', '昵称不能超过 40 个字符', ctx.cors);
+      }
+      const strength = checkPasswordStrength(password);
+      if (!strength.ok) {
+        return http.sendError(res, 400, 'WEAK_PASSWORD', strength.reason, ctx.cors);
+      }
+
+      const expiresAt = new Date(
+        Date.now() + config.registerTtlDays * 86_400_000
+      ).toISOString();
+      const created = await accounts.createAccount({
+        username: email,
+        password,
+        role: ROLE_VIEWER,
+        displayName: nickname || email,
+        note: '自助注册',
+        expiresAt,
+        createdBy: 'self-register',
+        source: 'manual',
+      });
+      if (!created.ok) {
+        const status = created.code === 'USERNAME_TAKEN' ? 409 : 400;
+        return http.sendError(res, status, created.code, created.message, ctx.cors);
+      }
+
+      const userAgent = String(req.headers['user-agent'] ?? '');
+      const logged = await accounts.login({ username: email, password, ip, userAgent });
+      if (!logged.ok) {
+        return http.sendError(res, 400, logged.code, logged.message, ctx.cors);
+      }
+
+      // 发通知邮件：失败不影响注册结果，把真实状态带回前端
+      let mail = { sent: false, error: '' };
+      try {
+        await sendMail(config, {
+          to: email,
+          subject: '【西南财经大学金融投资协会】网站账号注册成功',
+          text: buildRegisterMailText({ email, password, siteUrl: config.publicSiteUrl }),
+        });
+        mail = { sent: true, error: '' };
+      } catch (err) {
+        mail = { sent: false, error: err instanceof Error ? err.message : String(err) };
+      }
+
+      const ttlHours = accounts.ttlHoursFor(logged.account.role);
+      const cookie = http.buildCookie(config.cookieName, logged.token, {
+        maxAge: ttlHours * 3600,
+        secure: config.cookieSecure,
+        sameSite: 'Lax',
+      });
+
+      return http.sendOk(
+        res,
+        {
+          account: logged.account,
+          expiresAt: logged.expiresAt,
+          sessionTtlHours: ttlHours,
+          email: { to: email, ...mail },
+        },
+        200,
+        { ...ctx.cors, 'Set-Cookie': cookie }
+      );
+    },
     /** POST /api/auth/login */
     async login(req, res) {
       const body = await http.readJsonBody(req);

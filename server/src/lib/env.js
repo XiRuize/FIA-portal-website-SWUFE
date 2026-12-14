@@ -122,6 +122,16 @@ export function buildConfig(env) {
   return {
     publicBrowsing: env.bool('PUBLIC_BROWSING', false),
     vpnIdentityPath: env.get('VPN_IDENTITY_PATH', ''),
+    /** 自助注册：账号 = 邮箱；默认有效期 730 天（两年） */
+    registerTtlDays: env.int('REGISTER_TTL_DAYS', 730),
+    /** 注册成功后的通知邮件（163 SMTP，授权密码放 SMTP_PASS） */
+    smtpHost: env.get('SMTP_HOST', 'smtp.163.com'),
+    smtpPort: env.int('SMTP_PORT', 465),
+    smtpUser: env.get('SMTP_USER', 'researchfia@163.com'),
+    smtpPass: env.get('SMTP_PASS', ''),
+    smtpFrom: env.get('SMTP_FROM', '') || env.get('SMTP_USER', 'researchfia@163.com'),
+    /** 站点对外地址，用于邮件里的登录链接 */
+    publicSiteUrl: env.get('PUBLIC_SITE_URL', 'http://10.78.0.1:8080/'),
     port: env.int('PORT', 8787),
     host: env.get('HOST', '127.0.0.1'),
     dbPath,

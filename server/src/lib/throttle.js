@@ -141,5 +141,12 @@ export function createThrottles(overrides = {}) {
       name: 'accessRequestGlobal',
       ...overrides.accessRequestGlobal,
     }),
+    /** 自助注册：同一访客每小时最多建 5 个账号 */
+    register: createThrottle({
+      windowMs: 3_600_000,
+      max: 5,
+      name: 'register',
+      ...overrides.register,
+    }),
   };
 }

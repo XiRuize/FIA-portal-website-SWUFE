@@ -75,6 +75,14 @@ sudo systemctl daemon-reload
 SEED_ADMIN_USERNAME=...
 SEED_ADMIN_PASSWORD=...
 FINGERPRINT_SECRET=...
+# 自助注册后的通知邮件（163 邮箱授权密码，只放这里）
+SMTP_HOST=smtp.163.com
+SMTP_PORT=465
+SMTP_USER=researchfia@163.com
+SMTP_PASS=<163 邮箱授权密码>
+PUBLIC_SITE_URL=http://10.78.0.1:8080/
+# 注册账号默认有效期（天，默认 730）
+REGISTER_TTL_DAYS=730
 ```
 
 `COOKIE_SECURE` 在 VPN 内是 HTTP，保持 `false`（不要改成 true）。
@@ -151,9 +159,11 @@ console.log('ok');
 切到独立账号模式后：
 
 - 管理员账号 = `portal.env` 里的 `SEED_ADMIN_*`（首次由 `seed.mjs` 写入；登录后建议改密）；
-- 新账号：后台「账号管理」创建，角色 `viewer`，可设到期时间；
-- 自助申请：登录页「申请临时权限」→ 管理员审批 → 自动生成账号与 6 位口令；
-- 批量发放：可用仓库后续提供的批量脚本，从名单一次生成 80 个 viewer 账号并导出口令表。
+- **成员自助注册（默认）**：连上 VPN 的成员打开登录页 →「用邮箱注册」→
+  填邮箱 / 昵称 / 密码 → 系统立即建号并自动登录，同时把「登录地址 / 账号 / 密码」
+  发到该邮箱（163 SMTP）。注册账号默认有效期 730 天（`REGISTER_TTL_DAYS`）；
+- 管理员/批量账号：后台「账号管理」创建，或 `scripts/bulk-viewer-accounts.mjs`；
+- 自助申请（手机号）与管理员审批仍然保留，作为兜底。
 
 ## 10. 回退
 

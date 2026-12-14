@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { UserRound, Upload, RefreshCw, Download, Pencil, Trash2 } from 'lucide-react';
 import PageHero from '@/components/site/PageHero';
 import { useAuth } from '@/lib/auth';
@@ -46,7 +47,7 @@ export default function Account() {
         </div>
         <button type='button' disabled={busy} onClick={() => void run(async () => { await refresh(); })} className='inline-flex h-10 items-center gap-1.5 rounded-md border border-ink-900/10 bg-white px-3 text-sm text-ink-700 transition-colors hover:border-flare-300 hover:text-flare-700 disabled:opacity-50'><RefreshCw aria-hidden className='h-4 w-4' />刷新身份</button>
       </div>
-      {!account && status !== 'checking' && <p className='rounded-md border border-gold-200 bg-gold-50 p-4 text-sm text-gold-800'>仍可浏览和下载目前开放的板块。上传、修改和删除文件前，请先登录。</p>}
+      {!account && status !== 'checking' && <p className='rounded-md border border-gold-200 bg-gold-50 p-4 text-sm text-gold-800'>仍可浏览和下载目前开放的板块。上传、修改和删除文件前，请先<Link to='/login' className='mx-1 font-medium text-flare-700 underline'>登录</Link>。</p>}
       <div className='rounded-lg border border-flare-200 bg-white p-6'>
         <h2 className='font-serif text-xl font-bold text-ink-900'>我的文件</h2>
         <p className='mt-2 text-sm leading-6 text-ink-600'>上传的文件对所有访问者可见。你可以修改标题、替换内容或删除自己的文件；历史文件和他人的文件不在此列。单文件上限 200 MB。</p>

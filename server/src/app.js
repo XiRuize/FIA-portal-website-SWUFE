@@ -39,6 +39,7 @@ const ROUTES = [
   ['POST', '/api/content/:collection/:action', 'content.handle'],
 
   ['POST', '/api/auth/login', 'auth.login'],
+  ['POST', '/api/auth/register', 'auth.register'],
   ['POST', '/api/auth/logout', 'auth.logout'],
   ['GET', '/api/auth/me', 'auth.me'],
   ['GET', '/api/auth/guard', 'auth.guard'],
