@@ -460,7 +460,7 @@ export function Login() {
                 autoComplete='username'
                 autoCapitalize='off'
                 spellCheck={false}
-                placeholder='账号或手机号'
+                placeholder='邮箱 / 账号'
                 className='h-10 w-full rounded-lg border border-ink-900/12 bg-white px-3 text-sm text-ink-900 outline-none transition-colors placeholder:text-ink-300 focus:border-brand-400'
               />
             </label>

@@ -19,6 +19,16 @@ import {
 export const ROLE_ADMIN = 'admin';
 export const ROLE_VIEWER = 'viewer';
 
+/** 邮箱账号：统一小写，避免大小写不同导致「注册了但登不上」 */
+export const EMAIL_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+export const PLAIN_USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,32}$/;
+
+/** 账号名归一化：邮箱统一小写，普通账号保持原样 */
+export function normalizeUsername(value) {
+  const raw = String(value ?? '').trim();
+  return raw.includes('@') ? raw.toLowerCase() : raw;
+}
+
 /** 角色对应的能力描述，前端据此做菜单与路由守卫 */
 const ROLE_CAPABILITIES = {
   [ROLE_ADMIN]: {
@@ -280,7 +290,7 @@ export function createAccountService(db, config) {
 
     /** 按用户名查账号（返回原始行，仅内部使用） */
     findRawByUsername(username) {
-      return plain(stmt.findByUsername.get(String(username ?? '').trim()));
+      return plain(stmt.findByUsername.get(normalizeUsername(username)));
     },
 
     findRawById(id) {
@@ -294,7 +304,7 @@ export function createAccountService(db, config) {
      *   | { ok: false, code: string, message: string, retryAfterSec?: number }>}
      */
     async login({ username, password, ip, userAgent }) {
-      const uname = String(username ?? '').trim();
+      const uname = normalizeUsername(username);
       const scopes = attemptScopes(uname, ip);
 
       // 1. 限流检查（在真正校验口令前，避免锁定期间还白白算 scrypt）
@@ -442,12 +452,13 @@ export function createAccountService(db, config) {
       // ⚠️ 手机号当账号名：11 位纯数字，通过下面前缀校验是**刻意**的。
       //    正则本身不允许空格、`@`、路径符号，因此它同时挡住了
       //    「拿手机号字段塞奇怪东西当账号名」这条路。
-      const uname = String(username ?? '').trim();
-      if (!/^[A-Za-z0-9._-]{3,32}$/.test(uname)) {
+      const uname = normalizeUsername(username);
+      const isEmail = EMAIL_PATTERN.test(uname) && uname.length <= 254;
+      if (!isEmail && !PLAIN_USERNAME_PATTERN.test(uname)) {
         return {
           ok: false,
           code: 'INVALID_USERNAME',
-          message: '账号需为 3-32 位字母、数字、点、下划线或连字符',
+          message: '账号需为有效邮箱地址，或 3-32 位字母、数字、点、下划线、连字符',
         };
       }
       if (![ROLE_ADMIN, ROLE_VIEWER].includes(role)) {
